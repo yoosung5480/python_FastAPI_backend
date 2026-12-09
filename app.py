@@ -18,7 +18,7 @@ for domain_dir in sorted(routes_dir.iterdir()):
     if not domain_dir.is_dir() or domain_dir.name.startswith(("_", ".")):
         continue
 
-    module_name = f"routes.{domain_dir.name}.router"
+    module_name = f"routes.{domain_dir.name}.crud"
     module = import_module(module_name)
     router = getattr(module, "router", None)
 
