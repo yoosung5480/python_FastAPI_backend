@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer-when-downgrade">
+  <title>Google 로그인 테스트</title>
+</head>
+<body>
+  <div id="g_id_onload"
+       data-client_id=910952777636-r6rh3qr2b3qg79oaghrfetuaqnv219li.apps.googleusercontent.com
+       data-callback="handleGoogleLogin"
+       data-auto_prompt="false"></div>
+  <div class="g_id_signin" data-type="standard"></div>
+  <pre id="result">Google 계정을 선택하세요.</pre>
+
+  <script>
+    async function handleGoogleLogin({ credential }) {
+      const result = document.getElementById("result");
+      result.textContent = "Google 계정을 확인하는 중…";
+
+      try {
+        const login = await fetch("/auth/google", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ credential })
+        });
+
+        if (!login.ok) {
+          result.textContent = `POST /auth/google → ${login.status}\n${await login.text()}`;
+          return;
+        }
+
+        const { access_token } = await login.json();
+        const me = await fetch("/users/me/", {
+          headers: { Authorization: `Bearer ${access_token}` }
+        });
+
+        result.textContent = `POST /auth/google → ${login.status}\n`
+          + `GET /users/me/ → ${me.status}\n${await me.text()}`;
+      } catch (error) {
+        result.textContent = String(error);
+      }
+    }
+  </script>
+  <script src="https://accounts.google.com/gsi/client" async></script>
+</body>
+</html>
